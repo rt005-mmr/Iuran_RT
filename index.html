@@ -785,66 +785,91 @@
     </div>
 
     <!-- MODAL POPUP TANDA TERIMA / KUITANSI PEMBAYARAN -->
+    <!-- MODAL POPUP TANDA TERIMA / KUITANSI PEMBAYARAN -->
     <div id="modalKuitansi" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
-        <div id="modalKuitansiContent" class="bg-white rounded-xl shadow-2xl max-w-[350px] w-full overflow-hidden border border-slate-300">
+        <div id="modalKuitansiContent" class="bg-white rounded-xl shadow-2xl max-w-[360px] w-full overflow-hidden border border-slate-300">
             
-            <div id="areaGambarKuitansi" class="bg-white">
-                <table class="w-full bg-emerald-800 text-white border-b-4 border-yellow-400">
+            <div id="areaGambarKuitansi" style="background-color: #ffffff; font-family: Arial, Helvetica, sans-serif;">
+                <!-- HEADER HIJAU -->
+                <table style="width: 100%; background-color: #065f46; color: #ffffff; border-bottom: 4px solid #facc15; border-collapse: collapse;">
                     <tr>
-                        <td class="px-4 py-3 text-left align-middle">
-                            <div class="font-extrabold text-sm tracking-wide uppercase leading-tight" id="kuitansiJudulRT">PENGURUS RT 005 MMR</div>
-                            <div class="text-[11px] text-emerald-100 mt-0.5 leading-tight">Tanda Terima Pembayaran Iuran</div>
+                        <td style="padding: 12px 16px; text-align: left; vertical-align: middle;">
+                            <div style="font-weight: 800; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.2;" id="kuitansiJudulRT">PENGURUS RT 005 MMR</div>
+                            <div style="font-size: 11px; color: #d1fae5; margin-top: 3px; line-height: 1.2;">Tanda Terima Pembayaran Iuran</div>
                         </td>
-                        <td class="px-4 py-3 text-right align-middle w-12">
-                            <i class="fa-solid fa-receipt text-2xl text-yellow-300"></i>
+                        <td style="padding: 12px 16px; text-align: right; vertical-align: middle; width: 48px;">
+                            <i class="fa-solid fa-receipt" style="font-size: 22px; color: #fde047;"></i>
                         </td>
                     </tr>
                 </table>
 
-                <div class="p-4 text-xs relative bg-white">
-                    <!-- Stempel Lunas / Sah Lurus Horizontal -->
-                    <div style="position: absolute; right: 16px; top: 44px; display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 10px; border: 2px solid rgba(5, 150, 105, 0.45); border-radius: 4px; color: rgba(5, 150, 105, 0.55); font-weight: 800; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; pointer-events: none; user-select: none;">
-                        LUNAS / SAH
-                    </div>
-
-                    <table class="w-full border-b border-dashed border-slate-300 pb-2 mb-3 text-[11px] text-slate-500">
+                <!-- ISI KUITANSI -->
+                <div style="padding: 16px; font-size: 12px; background-color: #ffffff;">
+                    <!-- Baris Ref & Tanggal -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px; color: #64748b;">
                         <tr>
-                            <td class="text-left">Ref: <strong class="text-slate-800 font-mono" id="kuitansiNoRef">#KW-001</strong></td>
-                            <td class="text-right">Tgl: <strong class="text-slate-800" id="kuitansiTgl">12-Nov-26</strong></td>
+                            <td style="text-align: left; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1;">
+                                Ref: <strong style="color: #1e293b; font-family: monospace;" id="kuitansiNoRef">#KW-001</strong>
+                            </td>
+                            <td style="text-align: right; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1;">
+                                Tgl: <strong style="color: #1e293b;" id="kuitansiTgl">28-Nov-26</strong>
+                            </td>
                         </tr>
                     </table>
 
-                    <div class="mb-3">
-                        <div class="text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Telah Terima Dari:</div>
-                        <div class="font-bold text-slate-900 text-sm leading-snug" id="kuitansiNamaWarga">Bpk. Ahmad (A-01)</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Untuk Pembayaran:</div>
-                        <div class="font-semibold text-slate-800 text-xs leading-snug mb-1.5" id="kuitansiKeterangan">Iuran Bulan November (November 2026)</div>
-                        <div style="display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 8px; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; color: #334155; font-weight: 700; font-size: 10px; line-height: 1;" id="kuitansiPos">
-                            Kas Umum
-                        </div>
-                    </div>
-
-                    <table class="w-full bg-emerald-50 border border-emerald-200 rounded-lg mt-2 mb-3">
+                    <!-- Telah Terima Dari + Stempel Lunas/Sah Sejajar Rapi -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
                         <tr>
-                            <td class="px-3 py-2.5 text-left align-middle text-[11px] font-bold text-emerald-900 uppercase">
+                            <td style="text-align: left; vertical-align: top;">
+                                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Telah Terima Dari:</div>
+                                <div style="font-weight: 700; color: #0f172a; font-size: 14px; line-height: 1.3;" id="kuitansiNamaWarga">Engkoh (S11/02)</div>
+                            </td>
+                            <td style="text-align: right; vertical-align: middle; width: 115px;">
+                                <table style="border-collapse: collapse; margin-left: auto; border: 2px solid #10b981; border-radius: 4px;">
+                                    <tr>
+                                        <td style="padding: 4px 8px; text-align: center; vertical-align: middle; color: #059669; font-weight: 800; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1;">
+                                            LUNAS / SAH
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Untuk Pembayaran & Pos Kas -->
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Untuk Pembayaran:</div>
+                        <div style="font-weight: 600; color: #1e293b; font-size: 12px; line-height: 1.35; margin-bottom: 6px;" id="kuitansiKeterangan">Iuran Bulan Desember (Desember 2026)</div>
+                        <table style="border-collapse: collapse; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px;">
+                            <tr>
+                                <td style="padding: 4px 10px; text-align: center; vertical-align: middle; color: #334155; font-weight: 700; font-size: 10px; line-height: 1;" id="kuitansiPos">
+                                    Kas Umum
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Kotak Nominal -->
+                    <table style="width: 100%; border-collapse: collapse; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; margin-top: 8px; margin-bottom: 12px;">
+                        <tr>
+                            <td style="padding: 10px 12px; text-align: left; vertical-align: middle; font-size: 11px; font-weight: 700; color: #064e3b; text-transform: uppercase; line-height: 1;">
                                 NOMINAL:
                             </td>
-                            <td class="px-3 py-2.5 text-right align-middle text-base font-extrabold text-emerald-800 font-mono" id="kuitansiNominal">
-                                Rp 50.000
+                            <td style="padding: 10px 12px; text-align: right; vertical-align: middle; font-size: 16px; font-weight: 800; color: #065f46; font-family: monospace; line-height: 1;" id="kuitansiNominal">
+                                Rp 48.000
                             </td>
                         </tr>
                     </table>
 
-                    <table class="w-full border-t border-dashed border-slate-300 pt-3 mt-2 text-[10px] text-slate-600">
+                    <!-- Footer Tanda Tangan Penerima -->
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10px; color: #475569;">
                         <tr>
-                            <td class="align-bottom text-left pr-2">
-                                <p class="italic text-[9px] text-slate-400 leading-tight">Bukti pembayaran sah<br>diterbitkan sistem kas RT.</p>
+                            <td style="border-top: 1px dashed #cbd5e1; padding-top: 10px; vertical-align: bottom; text-align: left; padding-right: 8px;">
+                                <div style="font-style: italic; font-size: 9px; color: #94a3b8; line-height: 1.3;">Bukti pembayaran sah<br>diterbitkan sistem kas RT.</div>
                             </td>
-                            <td class="align-bottom text-right w-44">
-                                <p class="font-bold text-slate-800 underline leading-tight pt-4" id="kuitansiPengurus">Bendahara RT - Juprianto</p>
+                            <td style="border-top: 1px dashed #cbd5e1; padding-top: 10px; vertical-align: bottom; text-align: center; width: 155px;">
+                                <div style="margin-bottom: 26px; color: #475569; font-size: 10px; line-height: 1.2;">Penerima,</div>
+                                <div style="font-weight: 700; color: #1e293b; border-bottom: 1px solid #1e293b; display: inline-block; padding-bottom: 1px; line-height: 1.2;" id="kuitansiPengurus">Bendahara RT - Juprianto</div>
                             </td>
                         </tr>
                     </table>
@@ -872,7 +897,6 @@
 
         </div>
     </div>
-
     <script>
         // =========================================================================
         // URL WEB APP GOOGLE APPS SCRIPT:
