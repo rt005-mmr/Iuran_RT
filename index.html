@@ -471,10 +471,10 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     
                     <div class="bg-white p-4 sm:p-5 rounded-xl shadow-md border border-slate-200 no-print admin-only space-y-5">
-                        <!-- Pengaturan Iuran & Periode Mulai Tagihan -->
+                        <!-- Pengaturan Iuran, Periode Mulai Tagihan & Penandatangan Kuitansi -->
                         <div>
                             <h2 class="font-bold text-slate-800 border-b pb-2 mb-3 flex items-center gap-1.5">
-                                <i class="fa-solid fa-sliders text-amber-600"></i> Pengaturan Iuran & Tagihan
+                                <i class="fa-solid fa-sliders text-amber-600"></i> Pengaturan Iuran & Kuitansi
                             </h2>
                             <div class="space-y-2.5 text-xs">
                                 <div>
@@ -488,6 +488,11 @@
                                         <select id="selectMulaiTahun" onchange="updatePengaturanIuran()" class="border rounded p-1.5 text-xs font-bold"></select>
                                     </div>
                                     <p class="text-[10px] text-slate-500 mt-1">Bulan sebelum periode mulai ini tidak akan pernah dihitung sebagai tunggakan.</p>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 uppercase mb-1">Penandatangan Kuitansi (Pengurus)</label>
+                                    <input type="text" id="inputPenandatanganKuitansi" onchange="updatePengaturanIuran()" placeholder="Bendahara RT - Juprianto" class="w-full border rounded p-2 text-xs font-bold">
+                                    <p class="text-[10px] text-slate-500 mt-1">Tampil di pojok kanan bawah kuitansi (dapat diubah kapan saja).</p>
                                 </div>
                             </div>
                         </div>
@@ -564,7 +569,10 @@
 
                     <div class="bg-white p-4 sm:p-5 rounded-xl shadow-md border border-slate-200 md:col-span-2">
                         <div class="flex justify-between items-center border-b pb-2 mb-3">
-                            <h2 class="font-bold text-slate-800">Daftar Warga <span id="labelSubJudulWarga">RT 005</span> (<span id="jumlahTotalWarga">0</span> KK)</h2>
+                            <div>
+                                <h2 class="font-bold text-slate-800">Daftar Warga <span id="labelSubJudulWarga">RT 005</span> (<span id="jumlahTotalWarga">0</span> KK)</h2>
+                                <p class="text-[11px] text-slate-500">Diurutkan otomatis berdasarkan Blok / Nomor Rumah.</p>
+                            </div>
                             <button onclick="kosongkanDataWarga()" class="text-xs text-rose-600 hover:underline font-semibold admin-only no-print">
                                 Kosongkan Data Warga
                             </button>
@@ -588,6 +596,39 @@
             </div>
 
         </main>
+    </div>
+
+    <!-- MODAL EDIT DATA WARGA (PENSIL) -->
+    <div id="modalEditWarga" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-300">
+            <div class="bg-blue-700 text-white px-4 py-3 flex justify-between items-center">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-pen"></i> Edit Data Warga</h3>
+                <button onclick="tutupModalEditWarga()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="simpanEditWarga(event)" class="p-4 space-y-3 text-xs">
+                <input type="hidden" id="editWargaIndex">
+                <div>
+                    <label class="block font-semibold text-slate-600 uppercase mb-1">Blok / No. Rumah</label>
+                    <input type="text" id="editWargaBlok" required class="w-full border rounded-lg p-2 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 uppercase mb-1">Nama Kepala Keluarga</label>
+                    <input type="text" id="editWargaNama" required class="w-full border rounded-lg p-2 text-sm">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 uppercase mb-1">Status Iuran</label>
+                    <select id="editWargaBebasIuran" class="w-full border rounded-lg p-2 text-xs font-semibold bg-slate-50">
+                        <option value="false">Wajib Iuran (Normal)</option>
+                        <option value="true">Bebas Iuran (Tersembunyi dari Tunggakan)</option>
+                    </select>
+                </div>
+                <p class="text-[11px] text-slate-500 italic">Catatan: Jika nama atau blok diubah, riwayat transaksi warga ini juga akan ikut disesuaikan otomatis.</p>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg shadow">Simpan Perubahan</button>
+                    <button type="button" onclick="tutupModalEditWarga()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-bold px-4 py-2 rounded-lg">Batal</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL BAYAR VIA QRIS & KONFIRMASI WARGA -->
@@ -761,13 +802,14 @@
                 </table>
 
                 <div class="p-4 text-xs relative bg-white">
-                    <div style="position: absolute; right: 16px; top: 46px; transform: rotate(-10deg);" class="border-2 border-emerald-600/35 text-emerald-600/35 font-extrabold px-2.5 py-1 rounded uppercase tracking-widest text-[11px] leading-none pointer-events-none select-none">
+                    <!-- Stempel Lunas / Sah Lurus Horizontal -->
+                    <div style="position: absolute; right: 16px; top: 44px; display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 10px; border: 2px solid rgba(5, 150, 105, 0.45); border-radius: 4px; color: rgba(5, 150, 105, 0.55); font-weight: 800; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; pointer-events: none; user-select: none;">
                         LUNAS / SAH
                     </div>
 
                     <table class="w-full border-b border-dashed border-slate-300 pb-2 mb-3 text-[11px] text-slate-500">
                         <tr>
-                            <td class="text-left">Ref: <strong class="text-slate-800 font-mono" id="kuitansiNoRef">#KW-000</strong></td>
+                            <td class="text-left">Ref: <strong class="text-slate-800 font-mono" id="kuitansiNoRef">#KW-001</strong></td>
                             <td class="text-right">Tgl: <strong class="text-slate-800" id="kuitansiTgl">12-Nov-26</strong></td>
                         </tr>
                     </table>
@@ -780,13 +822,9 @@
                     <div class="mb-3">
                         <div class="text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Untuk Pembayaran:</div>
                         <div class="font-semibold text-slate-800 text-xs leading-snug mb-1.5" id="kuitansiKeterangan">Iuran Bulan November (November 2026)</div>
-                        <table class="border-collapse">
-                            <tr>
-                                <td class="bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[10px] px-2 py-0.5 rounded leading-normal" id="kuitansiPos">
-                                    Operasional
-                                </td>
-                            </tr>
-                        </table>
+                        <div style="display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 8px; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; color: #334155; font-weight: 700; font-size: 10px; line-height: 1;" id="kuitansiPos">
+                            Kas Umum
+                        </div>
                     </div>
 
                     <table class="w-full bg-emerald-50 border border-emerald-200 rounded-lg mt-2 mb-3">
@@ -805,9 +843,8 @@
                             <td class="align-bottom text-left pr-2">
                                 <p class="italic text-[9px] text-slate-400 leading-tight">Bukti pembayaran sah<br>diterbitkan sistem kas RT.</p>
                             </td>
-                            <td class="align-bottom text-center w-32">
-                                <p class="mb-6">Penerima,</p>
-                                <p class="font-bold text-slate-800 underline leading-tight" id="kuitansiPengurus">Pengurus RT 005 MMR</p>
+                            <td class="align-bottom text-right w-44">
+                                <p class="font-bold text-slate-800 underline leading-tight pt-4" id="kuitansiPengurus">Bendahara RT - Juprianto</p>
                             </td>
                         </tr>
                     </table>
@@ -881,20 +918,42 @@
         let bulanHeader = localStorage.getItem('rt005_bulan_header') || 'AUTO';
         let namaRT = localStorage.getItem('rt005_nama_rt') || 'RT 005 MMR';
 
-        // Pengaturan baru: Tarif Iuran Dinamis, Mulai Berlaku Tagihan, dan Timestamp Sinkronisasi
+        // Pengaturan Tarif Iuran, Mulai Berlaku Tagihan, Penandatangan Kuitansi, dan Timestamp Sinkronisasi
         let tarifIuran = parseFloat(localStorage.getItem('rt005_tarif_iuran')) || 50000;
         let mulaiTagihanBulan = parseInt(localStorage.getItem('rt005_mulai_bulan') ?? '11'); // Default Desember (index 11)
         let mulaiTagihanTahun = parseInt(localStorage.getItem('rt005_mulai_tahun') ?? CURRENT_YEAR);
+        let penandatanganKuitansi = localStorage.getItem('rt005_penandatangan_kuitansi') || 'Bendahara RT - Juprianto';
         let lastCloudTimestamp = parseInt(localStorage.getItem('rt005_last_updated')) || 0;
 
         let isWargaMode = true;
         let sessionPasswordPengurus = "";
         let currentReceiptFilename = 'Kuitansi_RT.png';
 
+        // Helper urutkan warga berdasarkan Blok / Nomor Rumah secara natural (S11/01, S11/02, ..., S12/01)
+        function urutkanDaftarWarga() {
+            masterWarga.sort((a, b) =>
+                String(a.blok || '').trim().localeCompare(String(b.blok || '').trim(), 'id', { numeric: true, sensitivity: 'base' })
+            );
+        }
+
+        // Helper nomor urut kuitansi (#KW-001, #KW-002, dst.) berdasarkan urutan transaksi masuk
+        function getNomorUrutKuitansi(idTransaksi) {
+            const pemasukanSorted = transaksi
+                .filter(t => t.tipe === 'IN')
+                .sort((a, b) => {
+                    const cmpTgl = String(a.tgl || '').localeCompare(String(b.tgl || ''));
+                    return cmpTgl !== 0 ? cmpTgl : (a.id - b.id);
+                });
+            const idx = pemasukanSorted.findIndex(t => t.id === idTransaksi);
+            const nomor = idx !== -1 ? idx + 1 : 1;
+            return `#KW-${String(nomor).padStart(3, '0')}`;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('tglMasuk').valueAsDate = new Date();
             document.getElementById('tglKeluar').valueAsDate = new Date();
             
+            urutkanDaftarWarga();
             renderCheckboxBulanMasuk();
             sinkronkanFormPengaturan();
             renderAllViews();
@@ -913,6 +972,9 @@
             document.getElementById('inputLabelKas').value = labelKas;
             document.getElementById('inputNamaRT').value = namaRT;
             document.getElementById('inputTarifIuran').value = tarifIuran;
+            if (document.getElementById('inputPenandatanganKuitansi')) {
+                document.getElementById('inputPenandatanganKuitansi').value = penandatanganKuitansi;
+            }
             if (document.getElementById('inputUrlQRIS')) {
                 document.getElementById('inputUrlQRIS').value = qrisImageUrl;
             }
@@ -923,6 +985,7 @@
         }
 
         function renderAllViews() {
+            urutkanDaftarWarga();
             renderYearOptions();
             renderPengaturanMulaiTagihan();
             renderSelectHeaderBulan();
@@ -983,8 +1046,10 @@
                     if (data.tarifIuran !== undefined) tarifIuran = parseFloat(data.tarifIuran) || 50000;
                     if (data.mulaiTagihanBulan !== undefined) mulaiTagihanBulan = parseInt(data.mulaiTagihanBulan);
                     if (data.mulaiTagihanTahun !== undefined) mulaiTagihanTahun = parseInt(data.mulaiTagihanTahun);
+                    if (data.penandatanganKuitansi) penandatanganKuitansi = data.penandatanganKuitansi;
                     if (data.lastUpdated) lastCloudTimestamp = parseInt(data.lastUpdated);
 
+                    urutkanDaftarWarga();
                     simpanKeLocalStorage();
                     sinkronkanFormPengaturan();
                     renderAllViews();
@@ -1003,6 +1068,7 @@
 
         // SIMPAN DATA KE LOCALSTORAGE + PENGECEKAN VERSI CLOUD SEBELUM MENYIMPAN
         async function simpanSemuaData(forceOverwrite = false) {
+            urutkanDaftarWarga();
             simpanKeLocalStorage();
 
             if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "TEMPEL_URL_DISINI") {
@@ -1038,7 +1104,7 @@
 
                 const dataToSave = {
                     namaRT, labelKas, bulanHeader, saldoLalu,
-                    tarifIuran, mulaiTagihanBulan, mulaiTagihanTahun,
+                    tarifIuran, mulaiTagihanBulan, mulaiTagihanTahun, penandatanganKuitansi,
                     qrisImageUrl: safeQrisUrl, qrisMerchantName,
                     lastUpdated: newTimestamp,
                     masterWarga, masterPos, transaksi, pendingQRIS: safePendingQRIS
@@ -1046,7 +1112,6 @@
 
                 let jsonPayloadStr = JSON.stringify(dataToSave);
                 if (jsonPayloadStr.length > 48000) {
-                    // Jika masih mendekati batas 50.000 karakter sel Google Sheets, pangkas lampiran foto pada antrean QRIS
                     dataToSave.pendingQRIS = safePendingQRIS.map(p => ({ ...p, buktiBase64: '' }));
                     jsonPayloadStr = JSON.stringify(dataToSave);
                 }
@@ -1098,6 +1163,7 @@
             localStorage.setItem('rt005_tarif_iuran', tarifIuran);
             localStorage.setItem('rt005_mulai_bulan', mulaiTagihanBulan);
             localStorage.setItem('rt005_mulai_tahun', mulaiTagihanTahun);
+            localStorage.setItem('rt005_penandatangan_kuitansi', penandatanganKuitansi);
             localStorage.setItem('rt005_last_updated', lastCloudTimestamp);
         }
 
@@ -1182,9 +1248,12 @@
             const trx = transaksi.find(t => t.id === idTransaksi);
             if (!trx) return;
 
+            const noKw = getNomorUrutKuitansi(trx.id);
+            const namaPenandatangan = (penandatanganKuitansi && penandatanganKuitansi.trim()) ? penandatanganKuitansi.trim() : 'Bendahara RT - Juprianto';
+
             document.getElementById('kuitansiJudulRT').innerText = `PENGURUS ${namaRT.toUpperCase()}`;
-            document.getElementById('kuitansiPengurus').innerText = `Pengurus ${namaRT}`;
-            document.getElementById('kuitansiNoRef').innerText = `#KW-${trx.id.toString().slice(-6)}`;
+            document.getElementById('kuitansiPengurus').innerText = namaPenandatangan;
+            document.getElementById('kuitansiNoRef').innerText = noKw;
             document.getElementById('kuitansiTgl').innerText = formatTanggalIndo(trx.tgl);
             
             const pembayar = trx.subjek ? trx.subjek : 'Warga / Donatur Umum';
@@ -1197,11 +1266,11 @@
             document.getElementById('kuitansiNominal').innerText = `Rp ${trx.jumlah.toLocaleString('id-ID')}`;
 
             const safeName = pembayar.replace(/[^a-zA-Z0-9]/g, '_');
-            currentReceiptFilename = `Kuitansi_${safeName}_${trx.tgl}.png`;
+            currentReceiptFilename = `Kuitansi_${noKw.replace('#', '')}_${safeName}_${trx.tgl}.png`;
 
             const pesanWA = encodeURIComponent(
                 `*TANDA TERIMA PEMBAYARAN - ${namaRT.toUpperCase()}*\n` +
-                `No. Ref: #KW-${trx.id.toString().slice(-6)}\n` +
+                `No. Ref: ${noKw}\n` +
                 `Tanggal: ${formatTanggalIndo(trx.tgl)}\n` +
                 `----------------------------------\n` +
                 `Telah terima dari: *${pembayar}*\n` +
@@ -1209,6 +1278,7 @@
                 `Pos Kas: ${trx.pos || 'Umum'}\n` +
                 `Nominal: *Rp ${trx.jumlah.toLocaleString('id-ID')}*\n` +
                 `Status: *LUNAS*\n` +
+                `Diterima oleh: ${namaPenandatangan}\n` +
                 `----------------------------------\n` +
                 `Terima kasih atas partisipasinya.`
             );
@@ -1329,6 +1399,10 @@
             tarifIuran = (!isNaN(valTarif) && valTarif >= 0) ? valTarif : 50000;
             mulaiTagihanBulan = parseInt(document.getElementById('selectMulaiBulan').value);
             mulaiTagihanTahun = parseInt(document.getElementById('selectMulaiTahun').value);
+            const inputTtd = document.getElementById('inputPenandatanganKuitansi');
+            if (inputTtd) {
+                penandatanganKuitansi = inputTtd.value.trim() || 'Bendahara RT - Juprianto';
+            }
 
             renderTunggakan();
             simpanSemuaData();
@@ -1372,7 +1446,6 @@
             }
         }
 
-        // Ekstrak prefix blok/gang otomatis (misal "S11/01" -> "S11", "A-01" -> "A") untuk filter cepat
         function extractBlokGroup(blokStr) {
             if (!blokStr) return '';
             const match = blokStr.trim().toUpperCase().match(/^([A-Z0-9]+?)(?:[\/\-]|$)/);
@@ -1380,7 +1453,7 @@
         }
 
         function renderBlokFilterOptions() {
-            const groups = [...new Set(masterWarga.map(w => extractBlokGroup(w.blok)).filter(Boolean))].sort();
+            const groups = [...new Set(masterWarga.map(w => extractBlokGroup(w.blok)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
             const optsHtml = `<option value="ALL">Semua Blok / Gang</option>` + groups.map(g => `<option value="${g}">Blok ${g}</option>`).join('');
             
             const selT = document.getElementById('filterBlokTunggakan');
@@ -1430,7 +1503,6 @@
             BULAN_LIST.forEach((b, idx) => {
                 const isLunas = transaksi.some(t => t.tipe === 'IN' && t.subjek === warga && t.tahun == thn && getTransaksiBulanList(t).includes(b));
                 const lbl = document.getElementById(`lblBlnMasuk_${idx}`);
-                const cb = lbl.querySelector('input');
                 if (isLunas) {
                     lunasBulan.push(BULAN_SHORT_LIST[idx]);
                     lbl.className = "flex items-center gap-1.5 bg-emerald-100 border border-emerald-400 text-emerald-800 rounded px-2 py-1 cursor-pointer select-none";
@@ -1484,7 +1556,7 @@
             return `${BULAN_SHORT_LIST[blnIdx]}-${thnShort}`;
         }
 
-        // CEK TUNGGAKAN WARGA (MEMPERHITUNGKAN MULAI TAGIHAN, BULAN AKTIF DIINPUT, TARIF DINAMIS & FILTER)
+        // CEK TUNGGAKAN WARGA
         function renderTunggakan() {
             const tbody = document.getElementById('tabelTunggakanBody');
             tbody.innerHTML = '';
@@ -1496,7 +1568,6 @@
 
             document.getElementById('labelTarifTunggakan').innerText = `Estimasi Total Tunggakan (Rp ${tarifIuran.toLocaleString('id-ID')}/bln)`;
 
-            // Jika tahun terpilih lebih kecil dari tahun mulai berlaku tagihan
             if (thn < mulaiTagihanTahun) {
                 tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500 font-semibold bg-slate-50">Tagihan iuran baru mulai berlaku pada ${BULAN_LIST[mulaiTagihanBulan]} ${mulaiTagihanTahun}.</td></tr>`;
                 document.getElementById('sumWargaNunggak').innerText = `0 Warga`;
@@ -1506,7 +1577,6 @@
 
             const startMonthIdx = (thn === mulaiTagihanTahun) ? mulaiTagihanBulan : 0;
 
-            // Cari bulan-bulan mulai startMonthIdx s.d. bulanLimitIdx yang SUDAH ada minimal 1 pembayaran warga diinput
             const bulanAktifDiinput = [];
             for (let i = startMonthIdx; i <= bulanLimitIdx; i++) {
                 const namaBulan = BULAN_LIST[i];
@@ -1527,7 +1597,7 @@
             let totalBulanNunggakGlobal = 0;
 
             masterWarga.forEach(w => {
-                if (w.bebasIuran) return; // Warga bebas iuran disembunyikan secara privat dari daftar tunggakan
+                if (w.bebasIuran) return;
                 const matchSearch = w.blok.toLowerCase().includes(searchQuery) || w.nama.toLowerCase().includes(searchQuery);
                 const matchBlok = filterBlok === 'ALL' || extractBlokGroup(w.blok) === filterBlok;
                 if (!matchSearch || !matchBlok) return;
@@ -1608,7 +1678,6 @@
                     return;
                 }
 
-                // Cek duplikasi pembayaran warga pada bulan & tahun terpilih
                 if (subjek && checkedBulan.length > 0) {
                     const duplikat = checkedBulan.filter(b =>
                         transaksi.some(t => t.tipe === 'IN' && t.subjek === subjek && t.tahun == tahun && getTransaksiBulanList(t).includes(b))
@@ -1907,10 +1976,62 @@
                         </button>
                     </td>
                     <td class="p-2 text-center no-print admin-only">
-                        <button onclick="hapusWarga(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                        <div class="flex items-center justify-center gap-2.5">
+                            <button onclick="bukaModalEditWarga(${idx})" title="Edit Blok / Nama Warga" class="text-blue-600 hover:text-blue-800">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="hapusWarga(${idx})" title="Hapus Warga" class="text-rose-600 hover:text-rose-800">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `).join('');
+        }
+
+        // FITUR EDIT WARGA (TOMBOL PENSIL)
+        function bukaModalEditWarga(idx) {
+            const w = masterWarga[idx];
+            if (!w) return;
+            document.getElementById('editWargaIndex').value = idx;
+            document.getElementById('editWargaBlok').value = w.blok;
+            document.getElementById('editWargaNama').value = w.nama;
+            document.getElementById('editWargaBebasIuran').value = w.bebasIuran ? 'true' : 'false';
+            document.getElementById('modalEditWarga').classList.remove('hidden');
+        }
+
+        function tutupModalEditWarga() {
+            document.getElementById('modalEditWarga').classList.add('hidden');
+        }
+
+        function simpanEditWarga(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('editWargaIndex').value, 10);
+            const wLama = masterWarga[idx];
+            if (!wLama) return;
+
+            const blokBaru = document.getElementById('editWargaBlok').value.trim();
+            const namaBaru = document.getElementById('editWargaNama').value.trim();
+            const bebasIuranBaru = document.getElementById('editWargaBebasIuran').value === 'true';
+
+            const subjekLama = `${wLama.nama} (${wLama.blok})`;
+            const subjekBaru = `${namaBaru} (${blokBaru})`;
+
+            // Ikut perbarui nama/blok di riwayat transaksi & antrean QRIS agar data tetap sinkron
+            if (subjekLama !== subjekBaru) {
+                transaksi.forEach(t => {
+                    if (t.subjek === subjekLama) t.subjek = subjekBaru;
+                });
+                pendingQRIS.forEach(p => {
+                    if (p.subjek === subjekLama) p.subjek = subjekBaru;
+                });
+            }
+
+            masterWarga[idx] = { blok: blokBaru, nama: namaBaru, bebasIuran: bebasIuranBaru };
+
+            tutupModalEditWarga();
+            renderAllViews();
+            simpanSemuaData();
         }
 
         function toggleBebasIuran(idx) {
@@ -2078,7 +2199,7 @@
         function exportJSON() {
             const backupData = {
                 namaRT, labelKas, bulanHeader, saldoLalu,
-                tarifIuran, mulaiTagihanBulan, mulaiTagihanTahun,
+                tarifIuran, mulaiTagihanBulan, mulaiTagihanTahun, penandatanganKuitansi,
                 masterWarga, masterPos, transaksi
             };
             const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
@@ -2107,6 +2228,7 @@
                         if(data.tarifIuran !== undefined) tarifIuran = parseFloat(data.tarifIuran) || 50000;
                         if(data.mulaiTagihanBulan !== undefined) mulaiTagihanBulan = parseInt(data.mulaiTagihanBulan);
                         if(data.mulaiTagihanTahun !== undefined) mulaiTagihanTahun = parseInt(data.mulaiTagihanTahun);
+                        if(data.penandatanganKuitansi) penandatanganKuitansi = data.penandatanganKuitansi;
 
                         sinkronkanFormPengaturan();
                         renderAllViews();
@@ -2207,7 +2329,6 @@
         }
 
         function hitungKodeUnikRumah(subjekStr) {
-            // Ekstrak angka dari blok rumah (misal "Bpk. Ahmad (S14/01)" -> ambil 2-3 digit terakhir nomor rumah = 1)
             const matchBlok = subjekStr.match(/\(([^)]+)\)/);
             if (!matchBlok) return 0;
             const nums = matchBlok[1].replace(/\D/g, '');
@@ -2399,18 +2520,12 @@
             const pengirim = document.getElementById('qrisNamaPengirim').value.trim();
 
             const teks = encodeURIComponent(
-                `*KONFIRMASI PEMBAYARAN IURAN QRIS - ${namaRT.toUpperCase()}*
-` +
-                `Warga: *${subjek}*
-` +
-                `Bulan Iuran: ${checkedBulan.length > 0 ? checkedBulan.join(', ') : '-'} ${tahun}
-` +
-                `Tanggal Transfer: ${formatTanggalIndo(tgl)}
-` +
-                `Nominal: *Rp ${jumlah.toLocaleString('id-ID')}*
-` +
-                (pengirim ? `Akun Pengirim: ${pengirim}
-` : '') +
+                `*KONFIRMASI PEMBAYARAN IURAN QRIS - ${namaRT.toUpperCase()}*\n` +
+                `Warga: *${subjek}*\n` +
+                `Bulan Iuran: ${checkedBulan.length > 0 ? checkedBulan.join(', ') : '-'} ${tahun}\n` +
+                `Tanggal Transfer: ${formatTanggalIndo(tgl)}\n` +
+                `Nominal: *Rp ${jumlah.toLocaleString('id-ID')}*\n` +
+                (pengirim ? `Akun Pengirim: ${pengirim}\n` : '') +
                 `Mohon dicek mutasi QRIS-nya. Terima kasih.`
             );
             window.open(`https://api.whatsapp.com/send?text=${teks}`, '_blank');
