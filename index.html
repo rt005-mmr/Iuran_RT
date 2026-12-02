@@ -858,12 +858,17 @@
                             <td style="border-top: 1px dashed #cbd5e1; padding-top: 10px; vertical-align: bottom; text-align: left; padding-right: 8px;">
                                 <div style="font-style: italic; font-size: 9px; color: #94a3b8; line-height: 1.3;">Bukti pembayaran sah<br>diterbitkan sistem kas RT.</div>
                             </td>
-                            <td style="border-top: 1px dashed #cbd5e1; padding-top: 10px; vertical-align: bottom; text-align: center; width: 165px;">
+                            <td style="border-top: 1px dashed #cbd5e1; padding-top: 10px; vertical-align: bottom; text-align: center; width: 185px;">
                                 <div style="margin-bottom: 24px; color: #475569; font-size: 10px; line-height: 1.2;">Penerima,</div>
                                 <table style="border-collapse: collapse; margin: 0 auto;">
                                     <tr>
                                         <td id="kuitansiPengurus" style="font-weight: 700; color: #1e293b; font-size: 11px; border-bottom: 1.5px solid #1e293b; padding-bottom: 3px; line-height: 1.2; text-align: center;">
                                             Bendahara RT - Juprianto
+                                        </td>
+                                        <td class="no-print admin-only" style="padding-left: 5px; vertical-align: middle;">
+                                            <button type="button" onclick="editPenandatanganCepat()" title="Ubah Nama Penerima / Pengurus RT" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; border-radius: 4px; padding: 2px 5px; cursor: pointer; font-size: 10px;">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </table>
@@ -894,6 +899,7 @@
 
         </div>
     </div>
+
     <script>
         // =========================================================================
         // URL WEB APP GOOGLE APPS SCRIPT:
@@ -949,6 +955,7 @@
         let isWargaMode = true;
         let sessionPasswordPengurus = "";
         let currentReceiptFilename = 'Kuitansi_RT.png';
+        let currentOpenTrxId = null;
 
         // Helper urutkan warga berdasarkan Blok / Nomor Rumah secara natural (S11/01, S11/02, ..., S12/01)
         function urutkanDaftarWarga() {
@@ -1099,7 +1106,6 @@
             setSyncBadge('loading', 'Memeriksa & Menyimpan...');
 
             try {
-                // Cek versi data terbaru di server sebelum menimpa (mencegah bentrok 2 pengurus input bersamaan)
                 if (!forceOverwrite && lastCloudTimestamp > 0) {
                     const checkRes = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now());
                     const cloudData = await checkRes.json();
@@ -1116,7 +1122,6 @@
                 }
 
                 const newTimestamp = Date.now();
-                // Pastikan tidak menyimpan string Base64 gambar raksasa ke sel A1 Google Sheets (batas maksimal 50.000 karakter per sel)
                 const safeQrisUrl = (qrisImageUrl && qrisImageUrl.startsWith('data:')) ? 'Qris RT005.jpeg' : (qrisImageUrl || 'Qris RT005.jpeg');
                 const safePendingQRIS = pendingQRIS.map(p => ({
                     ...p,
@@ -1268,12 +1273,12 @@
         function bukaKuitansi(idTransaksi) {
             const trx = transaksi.find(t => t.id === idTransaksi);
             if (!trx) return;
+            currentOpenTrxId = idTransaksi;
 
             const noKw = getNomorUrutKuitansi(trx.id);
-            const rawTtd = (penandatanganKuitansi || '').trim();
-            const namaPenandatangan = (!rawTtd || rawTtd === 'Pengurus RT' || rawTtd === 'Pengurus RT 005' || rawTtd === 'Pengurus RT 005 MMR')
-                ? 'Bendahara RT - Juprianto'
-                : rawTtd;
+            const namaPenandatangan = (penandatanganKuitansi && penandatanganKuitansi.trim())
+                ? penandatanganKuitansi.trim()
+                : 'Bendahara RT - Juprianto';
 
             document.getElementById('kuitansiJudulRT').innerText = `PENGURUS ${namaRT.toUpperCase()}`;
             document.getElementById('kuitansiPengurus').innerText = namaPenandatangan;
@@ -1311,6 +1316,25 @@
             document.getElementById('modalKuitansi').classList.remove('hidden');
         }
 
+        function editPenandatanganCepat() {
+            const saatIni = (penandatanganKuitansi && penandatanganKuitansi.trim())
+                ? penandatanganKuitansi.trim()
+                : 'Bendahara RT - Juprianto';
+            const baru = prompt("Masukkan nama Penerima / Pengurus RT pada kuitansi:", saatIni);
+            if (baru === null) return;
+
+            penandatanganKuitansi = baru.trim() || 'Bendahara RT - Juprianto';
+            document.getElementById('kuitansiPengurus').innerText = penandatanganKuitansi;
+
+            const inputSetting = document.getElementById('inputPenandatanganKuitansi');
+            if (inputSetting) inputSetting.value = penandatanganKuitansi;
+
+            if (currentOpenTrxId !== null) {
+                bukaKuitansi(currentOpenTrxId);
+            }
+            simpanSemuaData();
+        }
+
         function downloadGambarKuitansi() {
             const area = document.getElementById('areaGambarKuitansi');
             html2canvas(area, {
@@ -1318,6 +1342,9 @@
                 backgroundColor: '#ffffff',
                 useCORS: true,
                 onclone: function(clonedDoc) {
+                    // Sembunyikan tombol edit di dalam hasil gambar
+                    clonedDoc.querySelectorAll('.no-print').forEach(el => el.style.display = 'none');
+
                     // Kompensasi pergeseran baseline html2canvas akibat reset CSS Tailwind
                     const badgeLunas = clonedDoc.getElementById('badgeLunasSah');
                     if (badgeLunas) {
@@ -2058,7 +2085,6 @@
             const subjekLama = `${wLama.nama} (${wLama.blok})`;
             const subjekBaru = `${namaBaru} (${blokBaru})`;
 
-            // Ikut perbarui nama/blok di riwayat transaksi & antrean QRIS agar data tetap sinkron
             if (subjekLama !== subjekBaru) {
                 transaksi.forEach(t => {
                     if (t.subjek === subjekLama) t.subjek = subjekBaru;
